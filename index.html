@@ -607,6 +607,8 @@ HTML
 </div>
 
 <script>
+  const SYNC_URL = "https://script.google.com/macros/s/AKfycbwhWza3S0As27_pDTmHDuyu7lZp9n5Att-K9Vy1Ek4FvlWuUkeTMCd6uMO-4QKDMZqI/exec";
+
   const now = new Date();
   const todayStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const dateKey = now.toISOString().split('T')[0];
@@ -1789,6 +1791,67 @@ If you are the King of Pentacles, it is time to use what you have to help others
 If the King of Pentacles is a person in your life, they are likely a leader in some way. You may be put off by their materialism, but try not to hold their authoritative position, popularity, or wealth against them. This is a generous person who will enrich your life and your community.` }
   ];
 
+  // =========================================================================
+  // 2. GOOGLE SHEETS CLOUD SYNC ENGINE
+  // =========================================================================
+  let cloudState = {
+    dailyTarot: null,
+    journal: [],
+    habits: {},
+    items: []
+  };
+
+  async function syncFromCloud() {
+    try {
+      const response = await fetch(SYNC_URL);
+      const data = await response.json();
+      if (data && typeof data === "object" && Object.keys(data).length > 0) {
+        cloudState = {
+          dailyTarot: data.dailyTarot || null,
+          journal: Array.isArray(data.journal) ? data.journal : [],
+          habits: data.habits || {},
+          items: Array.isArray(data.items) ? data.items : []
+        };
+        // Cache locally for instant loading next time
+        if (cloudState.dailyTarot) localStorage.setItem("sanctuary_daily_tarot", JSON.stringify(cloudState.dailyTarot));
+        localStorage.setItem("sanctuary_tarot_journal", JSON.stringify(cloudState.journal));
+        localStorage.setItem("my_sanctuary_habits", JSON.stringify(cloudState.habits));
+        localStorage.setItem("my_sanctuary_items", JSON.stringify(cloudState.items));
+      }
+    } catch (err) {
+      console.log("Running on local cache while offline or connecting:", err);
+      cloudState.dailyTarot = JSON.parse(localStorage.getItem("sanctuary_daily_tarot") || "null");
+      cloudState.journal = JSON.parse(localStorage.getItem("sanctuary_tarot_journal") || "[]");
+      cloudState.habits = JSON.parse(localStorage.getItem("my_sanctuary_habits") || "{}");
+      cloudState.items = JSON.parse(localStorage.getItem("my_sanctuary_items") || "[]");
+    }
+
+    // Render all sections with synced data
+    drawDailyTarot(false);
+    renderTarotJournal();
+    loadHabits();
+    loadItems();
+  }
+
+  function pushToCloud() {
+    // Save locally immediately so UI feels instantaneous
+    if (cloudState.dailyTarot) localStorage.setItem("sanctuary_daily_tarot", JSON.stringify(cloudState.dailyTarot));
+    localStorage.setItem("sanctuary_tarot_journal", JSON.stringify(cloudState.journal));
+    localStorage.setItem("my_sanctuary_habits", JSON.stringify(cloudState.habits));
+    localStorage.setItem("my_sanctuary_items", JSON.stringify(cloudState.items));
+
+    // Push silently to Google Sheet in background
+    fetch(SYNC_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(cloudState)
+    }).catch(err => console.log("Sync error:", err));
+  }
+
+  // =========================================================================
+  // 3. TAROT DRAW & REFLECTION FUNCTIONS
+  // =========================================================================
   let currentDrawnCard = null;
 
   function handleMissingImage() {
@@ -1798,7 +1861,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
   }
 
   function drawDailyTarot(forceRandom = false) {
-    const savedDaily = JSON.parse(localStorage.getItem("sanctuary_daily_tarot") || "null");
+    const savedDaily = cloudState.dailyTarot || JSON.parse(localStorage.getItem("sanctuary_daily_tarot") || "null");
 
     if (!forceRandom && savedDaily && savedDaily.date === dateKey && savedDaily.img) {
       currentDrawnCard = savedDaily;
@@ -1814,10 +1877,10 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
         reversed: isReversed,
         meaning: isReversed ? cardObj.rev : cardObj.up
       };
-      localStorage.setItem("sanctuary_daily_tarot", JSON.stringify(currentDrawnCard));
+      cloudState.dailyTarot = currentDrawnCard;
+      pushToCloud();
     }
 
-    // Reset image visibility before loading new src
     const imgEl = document.getElementById("tarot-img");
     const fallbackEl = document.getElementById("tarot-fallback");
     fallbackEl.style.display = "none";
@@ -1839,33 +1902,31 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
     const note = textInput.value.trim();
     if (!note) return;
 
-    const history = JSON.parse(localStorage.getItem("sanctuary_tarot_journal") || "[]");
-    history.unshift({
+    cloudState.journal.unshift({
       id: Date.now(),
       date: todayStr,
       card: `${currentDrawnCard.name} (${currentDrawnCard.reversed ? 'Reversed' : 'Upright'})`,
       text: note
     });
 
-    localStorage.setItem("sanctuary_tarot_journal", JSON.stringify(history));
+    pushToCloud();
     textInput.value = "";
     
     const confirmMsg = document.getElementById("save-confirmation");
-    confirmMsg.innerText = "✓ Saved to your Grimoire";
+    confirmMsg.innerText = "✓ Synced to Google Sheet";
     setTimeout(() => { confirmMsg.innerText = ""; }, 3000);
 
     renderTarotJournal();
   }
 
   function deleteReflection(id) {
-    let history = JSON.parse(localStorage.getItem("sanctuary_tarot_journal") || "[]");
-    history = history.filter(entry => entry.id !== id);
-    localStorage.setItem("sanctuary_tarot_journal", JSON.stringify(history));
+    cloudState.journal = cloudState.journal.filter(entry => entry.id !== id);
+    pushToCloud();
     renderTarotJournal();
   }
 
   function renderTarotJournal() {
-    const history = JSON.parse(localStorage.getItem("sanctuary_tarot_journal") || "[]");
+    const history = cloudState.journal;
     const listContainer = document.getElementById("past-reflections-list");
     document.getElementById("reflection-count").innerText = history.length;
 
@@ -1890,7 +1951,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
   }
 
   // ==========================================
-  // 2. MOON PHASE & SABBAT COUNTDOWN
+  // 4. MOON PHASE & SABBAT COUNTDOWN
   // ==========================================
   const phases = ["🌑 New Moon", "🌒 Waxing Crescent", "🌓 First Quarter", "🌔 Waxing Gibbous", "🌕 Full Moon", "🌖 Waning Gibbous", "🌗 Last Quarter", "🌘 Waning Crescent"];
   const c = Math.floor(365.25 * (now.getFullYear() + 4716));
@@ -1926,22 +1987,21 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
     `Next Sabbat: <strong style="color:#d5b8ff">${next.name}</strong> is in <strong>${next.days} days</strong>.<br><em>Seasonal Calling: ${next.craft}</em>`;
 
   // ==========================================
-  // 3. PERSISTENT HABITS & LISTS
+  // 5. PERSISTENT HABITS & LISTS
   // ==========================================
   function saveHabits() {
     const habits = {};
     for (let i = 1; i <= 4; i++) {
       habits['habit-' + i] = document.getElementById('habit-' + i).checked;
     }
-    localStorage.setItem("my_sanctuary_habits", JSON.stringify(habits));
+    cloudState.habits = habits;
+    pushToCloud();
   }
 
   function loadHabits() {
-    const saved = JSON.parse(localStorage.getItem("my_sanctuary_habits") || "{}");
+    const saved = cloudState.habits;
     for (let i = 1; i <= 4; i++) {
-      if (saved['habit-' + i] !== undefined) {
-        document.getElementById('habit-' + i).checked = saved['habit-' + i];
-      }
+      document.getElementById('habit-' + i).checked = !!saved['habit-' + i];
     }
   }
 
@@ -1953,7 +2013,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
   }
 
   function loadItems() {
-    const saved = JSON.parse(localStorage.getItem("my_sanctuary_items") || "[]");
+    const saved = cloudState.items;
     const list = document.getElementById("list-items");
     list.innerHTML = "";
     saved.forEach((item, index) => {
@@ -1962,28 +2022,24 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       list.appendChild(li);
     });
   }
+
   function addItem() {
     const input = document.getElementById("item-input");
     if (!input.value.trim()) return;
-    const items = JSON.parse(localStorage.getItem("my_sanctuary_items") || "[]");
-    items.push(input.value.trim());
-    localStorage.setItem("my_sanctuary_items", JSON.stringify(items));
+    cloudState.items.push(input.value.trim());
+    pushToCloud();
     input.value = "";
     loadItems();
   }
+
   function deleteItem(index) {
-    const items = JSON.parse(localStorage.getItem("my_sanctuary_items") || "[]");
-    items.splice(index, 1);
-    localStorage.setItem("my_sanctuary_items", JSON.stringify(items));
+    cloudState.items.splice(index, 1);
+    pushToCloud();
     setTimeout(loadItems, 300);
   }
 
-  // Initialize Everything
-  drawDailyTarot();
-  renderTarotJournal();
-  loadHabits();
-  loadItems();
+  // Initialize Everything from Google Sheet Cloud
+  syncFromCloud();
 </script>
-
 </body>
 </html>
