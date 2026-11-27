@@ -2063,7 +2063,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
  // ==========================================
   // 4. MOON PHASE, ZODIAC, MOON TITLES & SABBATS
   // ==========================================
-  function getExactMoonEvents(currentDate) {
+ function getExactMoonEvents(currentDate) {
     const synodicMonth = 29.530588861;
     const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
 
@@ -2090,21 +2090,11 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
     ];
 
     const monthlyMoonNames = [
-      "Wolf Moon",      // January
-      "Snow Moon",      // February
-      "Worm Moon",      // March
-      "Pink Moon",      // April
-      "Flower Moon",    // May
-      "Strawberry Moon",// June
-      "Buck Moon",      // July
-      "Sturgeon Moon",  // August
-      "Corn Moon",      // September
-      "Hunter's Moon",  // October
-      "Beaver Moon",    // November
-      "Cold Moon"       // December
+      "Wolf Moon", "Snow Moon", "Worm Moon", "Pink Moon",
+      "Flower Moon", "Strawberry Moon", "Buck Moon", "Sturgeon Moon",
+      "Corn Moon", "Hunter's Moon", "Beaver Moon", "Cold Moon"
     ];
 
-    // Calculate exact UTC timestamp for lunation k (0.0 = New, 0.5 = Full)
     function getPhaseTimestamp(k) {
       const T = k / 1236.85;
       const T2 = T * T;
@@ -2112,9 +2102,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       const T4 = T3 * T;
 
       let JDE = 2451550.09766 + synodicMonth * k
-        + 0.00015437 * T2
-        - 0.000000150 * T3
-        + 0.00000000073 * T4;
+        + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
 
       const rad = Math.PI / 180;
       const M = (2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3) * rad;
@@ -2125,63 +2113,40 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       const isFull = Math.abs((k % 1) - 0.5) < 0.1;
 
       if (!isFull) {
-        JDE += -0.40720 * Math.sin(Mprime)
-          + 0.17241 * Math.sin(M)
-          + 0.01608 * Math.sin(2 * Mprime)
-          + 0.01039 * Math.sin(2 * F)
-          + 0.00739 * Math.sin(Mprime - M)
-          - 0.00514 * Math.sin(Mprime + M)
-          + 0.00208 * Math.sin(2 * M)
-          - 0.00111 * Math.sin(Mprime - 2 * F)
-          - 0.00057 * Math.sin(Mprime + 2 * F)
-          + 0.00056 * Math.sin(2 * Mprime + M)
-          - 0.00042 * Math.sin(3 * Mprime)
-          + 0.00042 * Math.sin(M + 2 * F)
-          + 0.00038 * Math.sin(M - 2 * F)
-          - 0.00024 * Math.sin(2 * Mprime - M)
+        JDE += -0.40720 * Math.sin(Mprime) + 0.17241 * Math.sin(M)
+          + 0.01608 * Math.sin(2 * Mprime) + 0.01039 * Math.sin(2 * F)
+          + 0.00739 * Math.sin(Mprime - M) - 0.00514 * Math.sin(Mprime + M)
+          + 0.00208 * Math.sin(2 * M) - 0.00111 * Math.sin(Mprime - 2 * F)
+          - 0.00057 * Math.sin(Mprime + 2 * F) + 0.00056 * Math.sin(2 * Mprime + M)
+          - 0.00042 * Math.sin(3 * Mprime) + 0.00042 * Math.sin(M + 2 * F)
+          + 0.00038 * Math.sin(M - 2 * F) - 0.00024 * Math.sin(2 * Mprime - M)
           - 0.00017 * Math.sin(Omega);
       } else {
-        JDE += -0.40614 * Math.sin(Mprime)
-          + 0.17302 * Math.sin(M)
-          + 0.01614 * Math.sin(2 * Mprime)
-          + 0.01043 * Math.sin(2 * F)
-          + 0.00734 * Math.sin(Mprime - M)
-          - 0.00515 * Math.sin(Mprime + M)
-          + 0.00209 * Math.sin(2 * M)
-          - 0.00111 * Math.sin(Mprime - 2 * F)
-          - 0.00057 * Math.sin(Mprime + 2 * F)
-          + 0.00056 * Math.sin(2 * Mprime + M)
-          - 0.00042 * Math.sin(3 * Mprime)
-          + 0.00042 * Math.sin(M + 2 * F)
-          + 0.00038 * Math.sin(M - 2 * F)
-          - 0.00024 * Math.sin(2 * Mprime - M)
+        JDE += -0.40614 * Math.sin(Mprime) + 0.17302 * Math.sin(M)
+          + 0.01614 * Math.sin(2 * Mprime) + 0.01043 * Math.sin(2 * F)
+          + 0.00734 * Math.sin(Mprime - M) - 0.00515 * Math.sin(Mprime + M)
+          + 0.00209 * Math.sin(2 * M) - 0.00111 * Math.sin(Mprime - 2 * F)
+          - 0.00057 * Math.sin(Mprime + 2 * F) + 0.00056 * Math.sin(2 * Mprime + M)
+          - 0.00042 * Math.sin(3 * Mprime) + 0.00042 * Math.sin(M + 2 * F)
+          + 0.00038 * Math.sin(M - 2 * F) - 0.00024 * Math.sin(2 * Mprime - M)
           - 0.00017 * Math.sin(Omega);
       }
 
       return new Date((JDE - 2440587.5) * 86400000);
     }
 
-    // Calculate Moon's Tropical Zodiac Sign at a given timestamp
     function getMoonZodiac(dateObj, isFullMoon) {
       const JD = (dateObj.getTime() / 86400000) + 2440587.5;
       const d = JD - 2451545.0;
       const rad = Math.PI / 180;
-
-      // Sun's mean longitude & anomaly
       const L = (280.460 + 0.9856474 * d) % 360;
       const g = ((357.528 + 0.9856003 * d) % 360) * rad;
-
-      // Sun's true ecliptic longitude
       let sunLon = L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g);
       sunLon = ((sunLon % 360) + 360) % 360;
-
-      // New Moon = same ecliptic longitude as Sun; Full Moon = opposite (+180°)
       const moonLon = isFullMoon ? (sunLon + 180) % 360 : sunLon;
-      const signIndex = Math.floor(moonLon / 30);
-      return zodiacSigns[signIndex];
+      return zodiacSigns[Math.floor(moonLon / 30)];
     }
 
-    // Extract Central Time Year and Month (0-11) for accurate calendar month checks
     function getChicagoParts(dateObj) {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/Chicago',
@@ -2194,16 +2159,12 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       };
     }
 
-    // Determine Full Moon Title (Monthly Name + Blue Moon + Harvest Moon Override)
     function getFullMoonTitle(fullK, fullDate) {
       const { year, month } = getChicagoParts(fullDate);
-
-      // Check if previous full moon occurred in the same Central Time calendar month
       const prevFullDate = getPhaseTimestamp(fullK - 1);
       const prevParts = getChicagoParts(prevFullDate);
       const isBlueMoon = (prevParts.year === year && prevParts.month === month);
 
-      // Check if this full moon is the closest one to the Autumnal Equinox (~Sept 22/23)
       const equinoxUTC = Date.UTC(year, 8, 22, 18, 0, 0);
       const distCurrent = Math.abs(fullDate.getTime() - equinoxUTC);
       const distPrev = Math.abs(prevFullDate.getTime() - equinoxUTC);
@@ -2211,16 +2172,14 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       const distNext = Math.abs(nextFullDate.getTime() - equinoxUTC);
 
       const isHarvestMoon = (distCurrent < distPrev && distCurrent < distNext);
-
       let baseTitle = isHarvestMoon ? "Harvest Moon" : monthlyMoonNames[month];
-      if (isBlueMoon) {
-        // e.g., "Harvest Moon" -> "Harvest Blue Moon" or "Sturgeon Moon" -> "Sturgeon Blue Moon"
-        baseTitle = baseTitle.replace(" Moon", " Blue Moon");
-      }
+      if (isBlueMoon) baseTitle = baseTitle.replace(" Moon", " Blue Moon");
       return baseTitle;
     }
 
     const baseK = Math.floor(lunations);
+    
+    // Upcoming New Moon (for the top banner countdown)
     let nextNewK = baseK;
     let nextNew = getPhaseTimestamp(nextNewK);
     if (nextNew <= currentDate) {
@@ -2228,12 +2187,21 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       nextNew = getPhaseTimestamp(nextNewK);
     }
 
+    // Active New Moon (if Waxing Crescent, use the New Moon that just happened)
+    const activeNewK = phaseNames[phaseIndex].includes("Waxing Crescent") ? nextNewK - 1 : nextNewK;
+    const activeNewDate = getPhaseTimestamp(activeNewK);
+
+    // Upcoming Full Moon (for the top banner countdown)
     let nextFullK = baseK + 0.5;
     let nextFull = getPhaseTimestamp(nextFullK);
     if (nextFull <= currentDate) {
       nextFullK = baseK + 1.5;
       nextFull = getPhaseTimestamp(nextFullK);
     }
+
+    // Active Full Moon (if Waning Gibbous, use the Full Moon that just peaked)
+    const activeFullK = phaseNames[phaseIndex].includes("Waning Gibbous") ? nextFullK - 1 : nextFullK;
+    const activeFullDate = getPhaseTimestamp(activeFullK);
 
     const fmtOptions = {
       timeZone: 'America/Chicago',
@@ -2249,11 +2217,13 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       fullStr: nextFull.toLocaleString('en-US', fmtOptions),
       fullZodiac: getMoonZodiac(nextFull, true),
       fullTitle: getFullMoonTitle(nextFullK, nextFull),
+      activeFullZodiac: getMoonZodiac(activeFullDate, true),
+      activeFullTitle: getFullMoonTitle(activeFullK, activeFullDate),
       newStr: nextNew.toLocaleString('en-US', fmtOptions),
-      newZodiac: getMoonZodiac(nextNew, false)
+      newZodiac: getMoonZodiac(nextNew, false),
+      activeNewZodiac: getMoonZodiac(activeNewDate, false)
     };
   }
-
   const moonData = getExactMoonEvents(now);
   document.getElementById("moon-phase").innerHTML = 
     `Moon Phase: ${moonData.currentName}<br>` +
@@ -2641,22 +2611,19 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
     renderLunarRitual();
   }
 
-  function renderLunarRitual() {
+function renderLunarRitual() {
     const phaseName = moonData.currentName;
     const badgeEl = document.getElementById("lunar-window-badge");
     const titleEl = document.getElementById("lunar-ritual-title");
     const bodyEl = document.getElementById("lunar-ritual-body");
     const previewBtn = document.getElementById("lunar-preview-btn");
 
-    // Active Windows:
-    // Full Moon Window: Waxing Gibbous, Full Moon, Waning Gibbous
-    // New Moon Window: Waning Crescent, New Moon, Waxing Crescent
     const isFullWindow = phaseName.includes("Waxing Gibbous") || phaseName.includes("Full Moon") || phaseName.includes("Waning Gibbous");
     const isNewWindow = phaseName.includes("Waning Crescent") || phaseName.includes("New Moon") || phaseName.includes("Waxing Crescent");
 
-    // Extract clean sign name (e.g., "♊ Gemini" -> "Gemini")
-    const fullSignClean = moonData.fullZodiac.split(" ")[1];
-    const newSignClean = moonData.newZodiac.split(" ")[1];
+    // Uses the active lunation sign so Waning Gibbous matches the Full Moon that just peaked
+    const fullSignClean = (moonData.activeFullZodiac || moonData.fullZodiac).split(" ")[1];
+    const newSignClean = (moonData.activeNewZodiac || moonData.newZodiac).split(" ")[1];
 
     if (!isFullWindow && !isNewWindow && !forceShowPreview) {
       previewBtn.style.display = "inline-block";
@@ -2679,11 +2646,11 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       previewBtn.style.display = "none";
     }
 
-    // Determine whether to show Full or New ritual
     const showFull = isFullWindow || (forceShowPreview && phaseName.includes("First Quarter"));
     const mode = showFull ? "full" : "new";
     const signName = showFull ? fullSignClean : newSignClean;
-    const zodiacDisplay = showFull ? moonData.fullZodiac : moonData.newZodiac;
+    const zodiacDisplay = showFull ? (moonData.activeFullZodiac || moonData.fullZodiac) : (moonData.activeNewZodiac || moonData.newZodiac);
+    const activeTitle = showFull ? (moonData.activeFullTitle || moonData.fullTitle) : "";
     const ritualData = lunarWisdom[mode][signName];
 
     badgeEl.innerText = showFull
@@ -2691,11 +2658,11 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
       : `🌑 New Moon Portal Active (${phaseName})`;
 
     titleEl.innerText = showFull
-      ? `${moonData.fullTitle} in ${zodiacDisplay}`
+      ? `${activeTitle} in ${zodiacDisplay}`
       : `New Moon in ${zodiacDisplay}`;
 
     const ritualLabel = showFull
-      ? `${moonData.fullTitle} in ${signName}`
+      ? `${activeTitle} in ${signName}`
       : `New Moon in ${signName}`;
 
     bodyEl.innerHTML = `
@@ -2717,7 +2684,7 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
         </div>
       </div>
 
-      <h3>✍️ Zodiac Journaling Prompts</h3>
+      <h3>Zodiac Journaling Prompts</h3>
       <ul class="prompt-list">
         ${ritualData.prompts.map(q => `<li>${q}</li>`).join("")}
       </ul>
