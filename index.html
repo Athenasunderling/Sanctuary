@@ -383,6 +383,107 @@
       margin: 10px 0;
       border-radius: 0 6px 6px 0;
     }
+    /* Lunar Portal & Moon Spread Card */
+    .lunar-ritual-card {
+      background: linear-gradient(160deg, #1b1726, #14111c);
+      border: 1px solid #483a61;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .lunar-badge {
+      display: inline-block;
+      background: #2b223d;
+      color: #dfc888;
+      border: 1px solid #574578;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .lunar-energy-note {
+      font-size: 0.9rem;
+      color: #c2b8d1;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    .spread-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 750px) {
+      .spread-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spread-card-slot {
+      background: #120f18;
+      border: 1px dashed #4e3f69;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .spread-slot-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c4a974;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .spread-slot-prompt {
+      font-size: 0.86rem;
+      color: #e4d0ff;
+      line-height: 1.4;
+    }
+
+    .prompt-list {
+      background: #13101a;
+      border-left: 3px solid #c4a974;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+    }
+
+    .prompt-list li {
+      display: list-item;
+      list-style-type: "✦  ";
+      margin-left: 16px;
+      color: #ded6eb;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .lunar-ritual-card textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 120px;
+      background: #0f0d14;
+      border: 1px solid #3b3349;
+      border-radius: 8px;
+      color: #e2ded6;
+      padding: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -425,6 +526,16 @@
         <span id="save-confirmation" style="font-size:0.82rem; color:#a5d49a;"></span>
         <button onclick="saveTarotReflection()">Save Reflection</button>
       </div>
+
+      <!-- Active Lunar Spread & Zodiac Prompts -->
+  <div class="lunar-ritual-card" id="lunar-ritual-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span class="lunar-badge" id="lunar-window-badge">Checking Lunar Phase...</span>
+      <button class="small-btn" id="lunar-preview-btn" onclick="toggleLunarPreview()" style="display:none;">Preview Next Window</button>
+    </div>
+    <h2 id="lunar-ritual-title" style="margin-top:4px;">Lunar Alignment</h2>
+    <div id="lunar-ritual-body"></div>
+  </div>
 
       <!-- Collapsible Archive of Past Readings -->
       <details style="margin-bottom:0;">
@@ -2175,6 +2286,473 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
   });
   document.getElementById("sabbat-countdown").innerHTML = 
     `Next Sabbat: <strong style="color:#d5b8ff">${next.name}</strong> is in <strong>${next.days} days</strong>.<br><em>Seasonal Calling: ${next.craft}</em>`;
+
+  // =========================================================================
+  // 4B. ZODIAC NEW & FULL MOON SPREADS + JOURNAL PROMPTS
+  // =========================================================================
+  const lunarWisdom = {
+    new: {
+      "Aries": {
+        summary: "A fiery wake-up call of new life, courage, and bold creative sparks.",
+        spread: [
+          "1. The Spark: What passion is rising from the depths of my soul?",
+          "2. The Wall: Where am I forcing things instead of starting fresh?",
+          "3. The Leap: What fearless action will awaken my gifts?"
+        ],
+        prompts: [
+          "What is rising from the depths of my soul?",
+          "Where have I been trying too hard and hitting a wall? How can I re-start with a fresh perspective?",
+          "What would I do with my life if there were no barriers to stop me?",
+          "How will I commit to pursuing my passion and awakening my gifts?"
+        ]
+      },
+      "Taurus": {
+        summary: "Earthy Venus energy focused on comfort, grounding, stability, and sensual growth.",
+        spread: [
+          "1. The Roots: What helps me feel deeply grounded right now?",
+          "2. The Soil: What do I need to resolve so new growth can take hold?",
+          "3. The Bloom: What boundary will protect my peace as I grow?"
+        ],
+        prompts: [
+          "What helps me feel grounded and centered?",
+          "What do I need to feel more stable and secure?",
+          "What am I willing to face and resolve so I can move forward?",
+          "What boundaries do I need to set in order to bloom more fully?"
+        ]
+      },
+      "Gemini": {
+        summary: "Mercury-ruled air energy sparking curiosity, communication, and fresh ideas.",
+        spread: [
+          "1. The Breeze: How can I adapt gracefully to current changes?",
+          "2. The Voice: How can I speak my intentions into reality?",
+          "3. The Block: What distraction is keeping me from my passion?"
+        ],
+        prompts: [
+          "How can I adapt to the changes I'm experiencing?",
+          "Am I using the power of conscious language to manifest my dream?",
+          "How can I improve my methods of communication?",
+          "What is stopping me from pursuing my passion?"
+        ]
+      },
+      "Cancer": {
+        summary: "The Moon at home—deeply nurturing energy for safe spaces, intuition, and inner care.",
+        spread: [
+          "1. The Hearth: What makes my inner world feel safe and nourished?",
+          "2. The Tide: Where do I need to align more fully with my truth?",
+          "3. The Shell: What self-care ritual will replenish me this cycle?"
+        ],
+        prompts: [
+          "What am I most passionate about?",
+          "How well is this being represented in my life?",
+          "Are there changes I need to make to align more fully with my Truth?",
+          "What self-care rituals help nourish and refresh me?"
+        ]
+      },
+      "Leo": {
+        summary: "Sun-ruled fire inviting inner child joy, creative confidence, and bold self-expression.",
+        spread: [
+          "1. The Stage: What is holding me back from celebrating who I am?",
+          "2. The Sunbeam: How can I invite more playful joy into my days?",
+          "3. The Crown: What creative or spiritual leap awaits me next?"
+        ],
+        prompts: [
+          "What is holding me back from celebrating who I am and realizing my full potential?",
+          "How can I open myself to an abundant flow of joy, playful expression and willpower?",
+          "Am I exercising my free will to realize a life of joy, vitality and creative manifestation?",
+          "What opportunity awaits me to reach the next level of professional (or spiritual) growth?"
+        ]
+      },
+      "Virgo": {
+        summary: "Grounded Mercury energy for sacred daily rituals, gentle order, and releasing perfectionism.",
+        spread: [
+          "1. The Ritual: Which daily habit is ready for loving refinement?",
+          "2. The Service: How can I offer my gifts without depleting myself?",
+          "3. The Grace: Where can I soften my need for perfection?"
+        ],
+        prompts: [
+          "What are my daily rituals or habits? How can they improve?",
+          "When am I most disciplined?",
+          "How am I of service to others?",
+          "Where can I loosen up my expectation of \"perfection\" in my life?"
+        ]
+      },
+      "Libra": {
+        summary: "Venusian harmony focused on relationship balance, inner peace, and shadow awareness.",
+        spread: [
+          "1. The Mirror: What is my relationship with my shadow self showing me?",
+          "2. The Scales: Where is a healthy compromise needed in my bonds?",
+          "3. The Sanctuary: How does my routine support my whole wellness?"
+        ],
+        prompts: [
+          "Is my self-care routine supporting my physical, emotional and mental wellness?",
+          "What is my relationship with my shadow self?",
+          "Who do I need to make compromises with, in order to improve our relationship?",
+          "How well do I really listen?"
+        ]
+      },
+      "Scorpio": {
+        summary: "Pluto's transformative depth during Samhain season—piercing illusions and trusting intuition.",
+        spread: [
+          "1. The Altar: What is most sacred to me in this season of life?",
+          "2. The Veil: What hidden talent have I been keeping in the shadows?",
+          "3. The Alchemy: How do I turn my deepest ideas into tangible reality?"
+        ],
+        prompts: [
+          "What is sacred to me at this season of my life?",
+          "How will I set solid goals to transform my ideas into reality?",
+          "Am I hiding my talents in the shadows?",
+          "How can I release the fear of stepping into the spotlight?"
+        ]
+      },
+      "Sagittarius": {
+        summary: "Expansive Jupiter energy for visionary horizons, radical honesty, and leveling up.",
+        spread: [
+          "1. The Horizon: What bigger, brighter future am I calling in?",
+          "2. The Arrow: Where can I speak and live more truthfully?",
+          "3. The Anchor: What secret fear is ready to be released?"
+        ],
+        prompts: [
+          "What is my vision for the future?",
+          "Where can I be more truthful, to myself and to others?",
+          "What secret fears prevent me from living my most authentic life?",
+          "How can I find more balance and harmony within myself?"
+        ]
+      },
+      "Capricorn": {
+        summary: "Saturn's earthy commitment to building lasting foundations, priorities, and clear boundaries.",
+        spread: [
+          "1. The Summit: What does true achievement mean to me right now?",
+          "2. The Stone: What long-term priority deserves my steady devotion?",
+          "3. The Wall: Where do I need to set a firm, protective boundary?"
+        ],
+        prompts: [
+          "What does achievement mean to me personally?",
+          "What is my top priority for this year that I am willing to make a long-term commitment to?",
+          "What is the first step of my plan for my new direction this year?",
+          "Where do I need to set clear boundaries in my life?"
+        ]
+      },
+      "Aquarius": {
+        summary: "Uranian air energy awakening originality, intuitive breakthroughs, and kindred community.",
+        spread: [
+          "1. The Spark of Genius: What unique gift am I ready to share?",
+          "2. The Signal: How can I trust my intuition without second-guessing?",
+          "3. The Circle: What future vision is awakening within me?"
+        ],
+        prompts: [
+          "What unique talents can I share with the world?",
+          "How can I trust my intuition more fully?",
+          "What vision for the future is awakening in me?",
+          "Who are my friends and how do they make me feel?"
+        ]
+      },
+      "Pisces": {
+        summary: "Neptunian waters for soul reflection, psychic rest, and releasing old patterns before spring.",
+        spread: [
+          "1. The Undercurrent: What is the true root of my current frustration?",
+          "2. The Release: Who do I become when I lay this struggle down?",
+          "3. The Next Step: What single gentle action aligns with my soul?"
+        ],
+        prompts: [
+          "What is the biggest frustration in my life right now?",
+          "What is the root of this issue?",
+          "Is there anything I can gain by staying in this pattern or am I just using it as an excuse to avoid the hard work of evolving?",
+          "Who will I become if I stop struggling with this problem?",
+          "Imagine letting go of this frustration... who are the people still supporting me in my life and what do my days look like?",
+          "What is the one actionable step I can focus on this lunar cycle to get me closer to reaching my highest potential?"
+        ]
+      }
+    },
+    full: {
+      "Aries": {
+        summary: "Fiery culmination forcing decisive action and releasing what no longer sparks life.",
+        spread: [
+          "1. The Flame: Where is my energy truly justified right now?",
+          "2. The Smoke: What anger or old story am I ready to release?",
+          "3. The Ignition: What becomes possible once I let the past go?"
+        ],
+        prompts: [
+          "Do my efforts since the spring justify putting any more energy into this?",
+          "Am I just being reactionary with events in my life right now, or is there a point to my anger?",
+          "What will become possible if I simply let go of the past?",
+          "What activities leave me feeling full of life and ready to take on the world?"
+        ]
+      },
+      "Taurus": {
+        summary: "Sensual, grounded illumination celebrating stability, self-worth, and creative flow.",
+        spread: [
+          "1. The Harvest: What stability have I built over the last six months?",
+          "2. The Pace: Where do I need to slow down and savor the moment?",
+          "3. The Craft: What resource or creative outlet deserves my attention?"
+        ],
+        prompts: [
+          "Where do I need to slow down in my life and not be in such a rush?",
+          "Am I using all the resources available to me to help reach my goals?",
+          "What do I value most in myself?",
+          "How am I keeping in touch with my creative side?"
+        ]
+      },
+      "Gemini": {
+        summary: "Curious, expressive illumination reviewing intentions, truth-telling, and mental balance.",
+        spread: [
+          "1. The Crossroads: Which six-month goal is complete, evolving, or ready to release?",
+          "2. The Signal: What new information or perspective do I need now?",
+          "3. The Harmony: How can I restore balance between work and joy?"
+        ],
+        prompts: [
+          "What new information do I need to seek out to accomplish my goals?",
+          "How can I support a healthy work/life balance?",
+          "Am I communicating clearly with others?",
+          "Do my social commitments bring me joy?"
+        ]
+      },
+      "Cancer": {
+        summary: "Deep emotional illumination around home, nourishment, releasing grief, and inner child care.",
+        spread: [
+          "1. The Foundation: What truth is shining on my emotional roots?",
+          "2. The Release: What old pattern or lingering ache am I ready to shed?",
+          "3. The Embrace: How can I nurture and honor my inner child?"
+        ],
+        prompts: [
+          "Have I built my emotional foundation on the right principles or beliefs?",
+          "Is it time for some fundamental shifts?",
+          "What support do I need to help let go of old patterns?",
+          "How am I honoring and loving my inner child?"
+        ]
+      },
+      "Leo": {
+        summary: "Radiant, heartfelt illumination celebrating creative fruition, romance, and bold self-love.",
+        spread: [
+          "1. The Spotlight: What intention from six months ago is blooming now?",
+          "2. The Heart's Song: What message needs to be expressed from my soul?",
+          "3. The Stand: Where am I called to step forward with courage?"
+        ],
+        prompts: [
+          "How can I use this time to explore my creativity?",
+          "What message needs to be expressed from my heart and soul?",
+          "How can I incorporate more time to play and just have fun in my life?",
+          "Where do I need to take a powerful stand?"
+        ]
+      },
+      "Virgo": {
+        summary: "Clarifying illumination of the mind-body connection, daily wellness, and releasing stress.",
+        spread: [
+          "1. The Body's Wisdom: What are my daily routines telling me right now?",
+          "2. The Detox: What grudge, clutter, or stress is blocking my clarity?",
+          "3. The Flow: How can I weave more creativity into my organized life?"
+        ],
+        prompts: [
+          "How can I embrace the current energies in my life and find a way to be at peace with them?",
+          "Where can I include more creative expression in my life?",
+          "Where and with whom can I let go of grudges, stress and any other toxicity that is blocking me from accessing my higher self?",
+          "How can I prioritize my wellness and get my daily routines more organized?"
+        ]
+      },
+      "Libra": {
+        summary: "Illuminating balance between inner peace and outer relationships, beauty, and self-care.",
+        spread: [
+          "1. The Reflection: What hidden part of myself is being mirrored back?",
+          "2. The Scale: What must I release to restore inner equilibrium?",
+          "3. The Joy: What allows me to feel at ease and fully myself?"
+        ],
+        prompts: [
+          "How can I create peace with the past in order to build my future?",
+          "What do I need to let go of in order to achieve a healthier balance in my life?",
+          "Where do I seek security and comfort?",
+          "What brings me joy and allows me the ability to just be myself?"
+        ]
+      },
+      "Scorpio": {
+        summary: "Potent Beltane-season illumination of shadow truths, transformation, and fearless intuition.",
+        spread: [
+          "1. The Shadow: What deep emotion have I been avoiding?",
+          "2. The Shedding: What outdated goal or expectation am I releasing?",
+          "3. The Compass: Where is my intuition guiding me next?"
+        ],
+        prompts: [
+          "Am I avoiding any deep emotions because I am afraid to face my Shadow self?",
+          "If I wasn't afraid of (....) then I would (...)",
+          "How can I release or let go of what is no longer serving me?",
+          "What has my intuition been telling me or guiding me towards?"
+        ]
+      },
+      "Sagittarius": {
+        summary: "Adventurous Jupiter illumination pushing past comfort zones toward honest truth and big dreams.",
+        spread: [
+          "1. The Truth: What honest realization is ready to be spoken aloud?",
+          "2. The Horizon: What have recent risks taught me about my path?",
+          "3. The Vision: What does my most authentic, expansive life feel like?"
+        ],
+        prompts: [
+          "Do I feel like I have a sense of purpose in the world?",
+          "Who is it important to share my truth with?",
+          "What risks have I taken so far this year and what have I learned from them?",
+          "When I envision my dream life, this is how it looks and feels...?"
+        ]
+      },
+      "Capricorn": {
+        summary: "Solstice-season balance between Cancerian heart and Capricornian purpose, values, and freedom.",
+        spread: [
+          "1. The Milestone: How have my intentions manifested so far?",
+          "2. The Weight: What 'have to' obligation no longer brings me joy?",
+          "3. The Alignment: How do I realign my daily path with my core values?"
+        ],
+        prompts: [
+          "Do I have a healthy work/life balance? If not, what needs to change?",
+          "Am I moving down a path that aligns with my core values?",
+          "How can I let go of or change the things I have been thinking I \"have to\" do but no longer bring me joy?"
+        ]
+      },
+      "Aquarius": {
+        summary: "Electric illumination of kindred spirits, authentic rebellion, and releasing fixed beliefs.",
+        spread: [
+          "1. The Awakening: What fixed perception or false belief am I releasing?",
+          "2. The Kindred: Who lifts me toward my highest expression of truth?",
+          "3. The Purpose: What change do I want to spark in my life?"
+        ],
+        prompts: [
+          "What change do I want to see in my life?",
+          "Who can I collaborate with to create greater results?",
+          "How can I release fixed perceptions and false beliefs?",
+          "Does everything in my life currently have a need or purpose?"
+        ]
+      },
+      "Pisces": {
+        summary: "Otherworldly threshold illumination for spiritual cleansing, emotional health, and gentle release.",
+        spread: [
+          "1. The Threshold: How have I grown and changed since the year began?",
+          "2. The Cleansing: What spiritual or emotional weight am I releasing?",
+          "3. The Remedy: How can I tend to my emotional and physical health?"
+        ],
+        prompts: [
+          "What are the ways I have changed since the start of this year?",
+          "Do I honor my spirituality and engage in what matters to me?",
+          "What would be beneficial for me to work on releasing?",
+          "How are my emotions affecting my health and what can I do to remedy this?"
+        ]
+      }
+    }
+  };
+
+  let forceShowPreview = false;
+
+  function toggleLunarPreview() {
+    forceShowPreview = !forceShowPreview;
+    renderLunarRitual();
+  }
+
+  function renderLunarRitual() {
+    const phaseName = moonData.currentName;
+    const badgeEl = document.getElementById("lunar-window-badge");
+    const titleEl = document.getElementById("lunar-ritual-title");
+    const bodyEl = document.getElementById("lunar-ritual-body");
+    const previewBtn = document.getElementById("lunar-preview-btn");
+
+    // Active Windows:
+    // Full Moon Window: Waxing Gibbous, Full Moon, Waning Gibbous
+    // New Moon Window: Waning Crescent, New Moon, Waxing Crescent
+    const isFullWindow = phaseName.includes("Waxing Gibbous") || phaseName.includes("Full Moon") || phaseName.includes("Waning Gibbous");
+    const isNewWindow = phaseName.includes("Waning Crescent") || phaseName.includes("New Moon") || phaseName.includes("Waxing Crescent");
+
+    // Extract clean sign name (e.g., "♊ Gemini" -> "Gemini")
+    const fullSignClean = moonData.fullZodiac.split(" ")[1];
+    const newSignClean = moonData.newZodiac.split(" ")[1];
+
+    if (!isFullWindow && !isNewWindow && !forceShowPreview) {
+      previewBtn.style.display = "inline-block";
+      previewBtn.innerText = "Peek at Upcoming Ritual";
+      badgeEl.innerText = `${phaseName} — Rest & Integration`;
+      titleEl.innerText = "Between Lunar Portals";
+      bodyEl.innerHTML = `
+        <p class="muted" style="margin:0;">
+          The lunar spreads and journaling prompts rest during the Quarter Moons. 
+          Your next portal opens when the moon enters the <strong>Gibbous</strong> or <strong>Crescent</strong> phase.
+        </p>
+      `;
+      return;
+    }
+
+    if (forceShowPreview && !isFullWindow && !isNewWindow) {
+      previewBtn.style.display = "inline-block";
+      previewBtn.innerText = "Close Preview";
+    } else {
+      previewBtn.style.display = "none";
+    }
+
+    // Determine whether to show Full or New ritual
+    const showFull = isFullWindow || (forceShowPreview && phaseName.includes("First Quarter"));
+    const mode = showFull ? "full" : "new";
+    const signName = showFull ? fullSignClean : newSignClean;
+    const zodiacDisplay = showFull ? moonData.fullZodiac : moonData.newZodiac;
+    const ritualData = lunarWisdom[mode][signName];
+
+    badgeEl.innerText = showFull
+      ? `🌕 Full Moon Portal Active (${phaseName})`
+      : `🌑 New Moon Portal Active (${phaseName})`;
+
+    titleEl.innerText = showFull
+      ? `${moonData.fullTitle} in ${zodiacDisplay}`
+      : `New Moon in ${zodiacDisplay}`;
+
+    const ritualLabel = showFull
+      ? `${moonData.fullTitle} in ${signName}`
+      : `New Moon in ${signName}`;
+
+    bodyEl.innerHTML = `
+      <p class="lunar-energy-note">${ritualData.summary}</p>
+      
+      <h3 style="margin-top:0;">🃏 3-Card Lunar Spread</h3>
+      <div class="spread-grid">
+        <div class="spread-card-slot">
+          <div class="spread-slot-num">Card I</div>
+          <div class="spread-slot-prompt">${ritualData.spread[0].replace(/^1\.\s*/, "")}</div>
+        </div>
+        <div class="spread-card-slot">
+          <div class="spread-slot-num">Card II</div>
+          <div class="spread-slot-prompt">${ritualData.spread[1].replace(/^2\.\s*/, "")}</div>
+        </div>
+        <div class="spread-card-slot">
+          <div class="spread-slot-num">Card III</div>
+          <div class="spread-slot-prompt">${ritualData.spread[2].replace(/^3\.\s*/, "")}</div>
+        </div>
+      </div>
+
+      <h3>✍️ Zodiac Journaling Prompts</h3>
+      <ul class="prompt-list">
+        ${ritualData.prompts.map(q => `<li>${q}</li>`).join("")}
+      </ul>
+
+      <textarea id="lunar-journal-input" placeholder="Record your ${ritualLabel} spread pulls and journal reflections here..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="lunar-save-msg" style="font-size:0.82rem; color:#a5d49a;"></span>
+        <button onclick="saveLunarReflection('${ritualLabel}')">Save Lunar Reflection</button>
+      </div>
+    `;
+  }
+
+  function saveLunarReflection(ritualLabel) {
+    const input = document.getElementById("lunar-journal-input");
+    const note = input.value.trim();
+    if (!note) return;
+
+    cloudState.journal.unshift({
+      id: Date.now(),
+      date: todayStr,
+      card: `🌙 ${ritualLabel}`,
+      text: note
+    });
+
+    pushToCloud();
+    input.value = "";
+
+    const msg = document.getElementById("lunar-save-msg");
+    msg.innerText = "✓ Saved to Past Reflections & Google Sheet";
+    setTimeout(() => { msg.innerText = ""; }, 3500);
+
+    renderTarotJournal();
+  }
+
+  renderLunarRitual();
 
   // ==========================================
   // 5. PERSISTENT HABITS & LISTS
