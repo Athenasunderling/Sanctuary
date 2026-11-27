@@ -1949,16 +1949,207 @@ If the King of Pentacles is a person in your life, they are likely a leader in s
     });
   }
 
+ // ==========================================
+  // 4. MOON PHASE, ZODIAC, MOON TITLES & SABBATS
   // ==========================================
-  // 4. MOON PHASE & SABBAT COUNTDOWN
-  // ==========================================
-  const phases = ["🌑 New Moon", "🌒 Waxing Crescent", "🌓 First Quarter", "🌔 Waxing Gibbous", "🌕 Full Moon", "🌖 Waning Gibbous", "🌗 Last Quarter", "🌘 Waning Crescent"];
-  const c = Math.floor(365.25 * (now.getFullYear() + 4716));
-  const f = Math.floor(30.6001 * (now.getMonth() + 2));
-  const jd = 2 - Math.floor(now.getFullYear() / 100) + Math.floor(Math.floor(now.getFullYear() / 100) / 4) + now.getDate() + c + f - 1524.5;
-  const daysSinceNew = (jd - 2451549.5) % 29.53058867;
-  const phaseIndex = Math.floor((daysSinceNew / 29.53058867) * 8) % 8;
-  document.getElementById("moon-phase").innerText = `Moon Phase: ${phases[phaseIndex]}`;
+  function getExactMoonEvents(currentDate) {
+    const synodicMonth = 29.530588861;
+    const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+
+    const daysSinceKnown = (currentDate.getTime() - knownNewMoon) / 86400000;
+    const lunations = daysSinceKnown / synodicMonth;
+    const currentCyclePos = lunations - Math.floor(lunations);
+    const phaseIndex = Math.floor((currentCyclePos * 8) + 0.5) % 8;
+
+    const phaseNames = [
+      "🌑 New Moon",
+      "🌒 Waxing Crescent",
+      "🌓 First Quarter",
+      "🌔 Waxing Gibbous",
+      "🌕 Full Moon",
+      "🌖 Waning Gibbous",
+      "🌗 Last Quarter",
+      "🌘 Waning Crescent"
+    ];
+
+    const zodiacSigns = [
+      "♈ Aries", "♉ Taurus", "♊ Gemini", "♋ Cancer",
+      "♌ Leo", "♍ Virgo", "♎ Libra", "♏ Scorpio",
+      "♐ Sagittarius", "♑ Capricorn", "♒ Aquarius", "♓ Pisces"
+    ];
+
+    const monthlyMoonNames = [
+      "Wolf Moon",      // January
+      "Snow Moon",      // February
+      "Worm Moon",      // March
+      "Pink Moon",      // April
+      "Flower Moon",    // May
+      "Strawberry Moon",// June
+      "Buck Moon",      // July
+      "Sturgeon Moon",  // August
+      "Corn Moon",      // September
+      "Hunter's Moon",  // October
+      "Beaver Moon",    // November
+      "Cold Moon"       // December
+    ];
+
+    // Calculate exact UTC timestamp for lunation k (0.0 = New, 0.5 = Full)
+    function getPhaseTimestamp(k) {
+      const T = k / 1236.85;
+      const T2 = T * T;
+      const T3 = T2 * T;
+      const T4 = T3 * T;
+
+      let JDE = 2451550.09766 + synodicMonth * k
+        + 0.00015437 * T2
+        - 0.000000150 * T3
+        + 0.00000000073 * T4;
+
+      const rad = Math.PI / 180;
+      const M = (2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3) * rad;
+      const Mprime = (201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4) * rad;
+      const F = (160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4) * rad;
+      const Omega = (124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3) * rad;
+
+      const isFull = Math.abs((k % 1) - 0.5) < 0.1;
+
+      if (!isFull) {
+        JDE += -0.40720 * Math.sin(Mprime)
+          + 0.17241 * Math.sin(M)
+          + 0.01608 * Math.sin(2 * Mprime)
+          + 0.01039 * Math.sin(2 * F)
+          + 0.00739 * Math.sin(Mprime - M)
+          - 0.00514 * Math.sin(Mprime + M)
+          + 0.00208 * Math.sin(2 * M)
+          - 0.00111 * Math.sin(Mprime - 2 * F)
+          - 0.00057 * Math.sin(Mprime + 2 * F)
+          + 0.00056 * Math.sin(2 * Mprime + M)
+          - 0.00042 * Math.sin(3 * Mprime)
+          + 0.00042 * Math.sin(M + 2 * F)
+          + 0.00038 * Math.sin(M - 2 * F)
+          - 0.00024 * Math.sin(2 * Mprime - M)
+          - 0.00017 * Math.sin(Omega);
+      } else {
+        JDE += -0.40614 * Math.sin(Mprime)
+          + 0.17302 * Math.sin(M)
+          + 0.01614 * Math.sin(2 * Mprime)
+          + 0.01043 * Math.sin(2 * F)
+          + 0.00734 * Math.sin(Mprime - M)
+          - 0.00515 * Math.sin(Mprime + M)
+          + 0.00209 * Math.sin(2 * M)
+          - 0.00111 * Math.sin(Mprime - 2 * F)
+          - 0.00057 * Math.sin(Mprime + 2 * F)
+          + 0.00056 * Math.sin(2 * Mprime + M)
+          - 0.00042 * Math.sin(3 * Mprime)
+          + 0.00042 * Math.sin(M + 2 * F)
+          + 0.00038 * Math.sin(M - 2 * F)
+          - 0.00024 * Math.sin(2 * Mprime - M)
+          - 0.00017 * Math.sin(Omega);
+      }
+
+      return new Date((JDE - 2440587.5) * 86400000);
+    }
+
+    // Calculate Moon's Tropical Zodiac Sign at a given timestamp
+    function getMoonZodiac(dateObj, isFullMoon) {
+      const JD = (dateObj.getTime() / 86400000) + 2440587.5;
+      const d = JD - 2451545.0;
+      const rad = Math.PI / 180;
+
+      // Sun's mean longitude & anomaly
+      const L = (280.460 + 0.9856474 * d) % 360;
+      const g = ((357.528 + 0.9856003 * d) % 360) * rad;
+
+      // Sun's true ecliptic longitude
+      let sunLon = L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g);
+      sunLon = ((sunLon % 360) + 360) % 360;
+
+      // New Moon = same ecliptic longitude as Sun; Full Moon = opposite (+180°)
+      const moonLon = isFullMoon ? (sunLon + 180) % 360 : sunLon;
+      const signIndex = Math.floor(moonLon / 30);
+      return zodiacSigns[signIndex];
+    }
+
+    // Extract Central Time Year and Month (0-11) for accurate calendar month checks
+    function getChicagoParts(dateObj) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Chicago',
+        year: 'numeric',
+        month: 'numeric'
+      }).formatToParts(dateObj);
+      return {
+        year: parseInt(parts.find(p => p.type === 'year').value, 10),
+        month: parseInt(parts.find(p => p.type === 'month').value, 10) - 1
+      };
+    }
+
+    // Determine Full Moon Title (Monthly Name + Blue Moon + Harvest Moon Override)
+    function getFullMoonTitle(fullK, fullDate) {
+      const { year, month } = getChicagoParts(fullDate);
+
+      // Check if previous full moon occurred in the same Central Time calendar month
+      const prevFullDate = getPhaseTimestamp(fullK - 1);
+      const prevParts = getChicagoParts(prevFullDate);
+      const isBlueMoon = (prevParts.year === year && prevParts.month === month);
+
+      // Check if this full moon is the closest one to the Autumnal Equinox (~Sept 22/23)
+      const equinoxUTC = Date.UTC(year, 8, 22, 18, 0, 0);
+      const distCurrent = Math.abs(fullDate.getTime() - equinoxUTC);
+      const distPrev = Math.abs(prevFullDate.getTime() - equinoxUTC);
+      const nextFullDate = getPhaseTimestamp(fullK + 1);
+      const distNext = Math.abs(nextFullDate.getTime() - equinoxUTC);
+
+      const isHarvestMoon = (distCurrent < distPrev && distCurrent < distNext);
+
+      let baseTitle = isHarvestMoon ? "Harvest Moon" : monthlyMoonNames[month];
+      if (isBlueMoon) {
+        // e.g., "Harvest Moon" -> "Harvest Blue Moon" or "Sturgeon Moon" -> "Sturgeon Blue Moon"
+        baseTitle = baseTitle.replace(" Moon", " Blue Moon");
+      }
+      return baseTitle;
+    }
+
+    const baseK = Math.floor(lunations);
+    let nextNewK = baseK;
+    let nextNew = getPhaseTimestamp(nextNewK);
+    if (nextNew <= currentDate) {
+      nextNewK = baseK + 1;
+      nextNew = getPhaseTimestamp(nextNewK);
+    }
+
+    let nextFullK = baseK + 0.5;
+    let nextFull = getPhaseTimestamp(nextFullK);
+    if (nextFull <= currentDate) {
+      nextFullK = baseK + 1.5;
+      nextFull = getPhaseTimestamp(nextFullK);
+    }
+
+    const fmtOptions = {
+      timeZone: 'America/Chicago',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    };
+
+    return {
+      currentName: phaseNames[phaseIndex],
+      fullStr: nextFull.toLocaleString('en-US', fmtOptions),
+      fullZodiac: getMoonZodiac(nextFull, true),
+      fullTitle: getFullMoonTitle(nextFullK, nextFull),
+      newStr: nextNew.toLocaleString('en-US', fmtOptions),
+      newZodiac: getMoonZodiac(nextNew, false)
+    };
+  }
+
+  const moonData = getExactMoonEvents(now);
+  document.getElementById("moon-phase").innerHTML = 
+    `Moon Phase: ${moonData.currentName}<br>` +
+    `<div style="font-size:0.86rem; font-weight:normal; color:#cfc6de; margin-top:6px; line-height:1.55;">` +
+    `🌕 Next Full Moon (<strong style="color:#dfc888;">${moonData.fullTitle} in ${moonData.fullZodiac}</strong>): ${moonData.fullStr}<br>` +
+    `🌑 Next New Moon (<strong style="color:#d5b8ff;">in ${moonData.newZodiac}</strong>): ${moonData.newStr}` +
+    `</div>`;
 
   const sabbats = [
     { name: "Imbolc", m: 1, d: 2, craft: "Light white candles, cleanse hearth spaces, set early spring seeds." },
