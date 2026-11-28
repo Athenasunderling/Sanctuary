@@ -703,9 +703,9 @@
 
       <!-- Persistent List -->
       <div class="card">
-        <h2>Apothecary & Quests</h2>
+        <h2>Quests</h2>
         <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input type="text" id="item-input" placeholder="Add herbs, groceries, or tasks...">
+          <input type="text" id="item-input" placeholder="Add herbs, groceries, or tasks..." onkeydown="if (event.key === 'Enter') addItem()">
           <button onclick="addItem()">Add</button>
         </div>
         <ul id="list-items"></ul>
