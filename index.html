@@ -719,16 +719,27 @@
 <script>
   const SYNC_URL = "https://script.google.com/macros/s/AKfycbwhWza3S0As27_pDTmHDuyu7lZp9n5Att-K9Vy1Ek4FvlWuUkeTMCd6uMO-4QKDMZqI/exec";
 
-  const now = new Date();
-  const todayStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const dateKey = now.toISOString().split('T')[0];
+const now = new Date();
+  const todayStr = now.toLocaleDateString('en-US', {
+    timeZone: 'America/Chicago',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
 
-  // Set Current Day and Date in Banner
-  document.getElementById("greeting").innerText = now.toLocaleDateString('en-US', { 
-    weekday: 'long', 
-    month: 'long', 
-    day: 'numeric', 
-    year: 'numeric' 
+  // Locks the daily tarot reset strictly to Midnight Central Time (CST/CDT)
+  const dateKey = now.toLocaleDateString('en-CA', {
+    timeZone: 'America/Chicago'
+  });
+
+  // Set Current Day and Date in Banner (locked to Central Time)
+  document.getElementById("greeting").innerText = now.toLocaleDateString('en-US', {
+    timeZone: 'America/Chicago',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
   });
 
   // =========================================================================
