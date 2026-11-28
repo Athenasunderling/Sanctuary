@@ -484,6 +484,69 @@
       margin-top: 8px;
       margin-bottom: 10px;
     }
+
+    /* Gentle Restorations One-Tap Logger & History */
+    .restoration-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #262033;
+      gap: 12px;
+    }
+
+    .restoration-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .restoration-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .restoration-name {
+      font-size: 0.94rem;
+      color: #e2ded6;
+      font-weight: 500;
+    }
+
+    .restoration-timestamp {
+      font-size: 0.78rem;
+      color: #847a96;
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    .log-btn {
+      background: #352945;
+      color: #dfc888;
+      border: 1px solid #52406b;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .log-btn:hover {
+      background: #4e3c66;
+      color: #fff;
+    }
+
+    .history-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #241f30;
+      color: #cfc6de;
+    }
+
+    .history-log-item:last-child {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
@@ -687,18 +750,18 @@
         <div class="frame-caption">✦ The Hearth & Altar ✦</div>
       </div>
 
-      <!-- Mental Health & Hygiene -->
+      <!-- Gentle Restorations (Alphabetical One-Tap Timestamp Tracker) -->
       <div class="card">
-        <h2>
-          Gentle Restorations
-          <button class="small-btn" style="float:right;" onclick="resetHabits()">Reset All</button>
-        </h2>
-        <ul>
-          <li><label><input type="checkbox" id="habit-1" onchange="saveHabits()"> Sensory cleanse (shower scrub or warm bath)</label></li>
-          <li><label><input type="checkbox" id="habit-2" onchange="saveHabits()"> Morning hydration (herbal brew or fresh water)</label></li>
-          <li><label><input type="checkbox" id="habit-3" onchange="saveHabits()"> Open a window / clear stale indoor air</label></li>
-          <li><label><input type="checkbox" id="habit-4" onchange="saveHabits()"> Step outside / feet on damp earth or stone</label></li>
-        </ul>
+        <h2>Gentle Restorations</h2>
+        <div id="restorations-list"></div>
+
+        <!-- Collapsible Timestamp History -->
+        <details style="margin-top: 14px; margin-bottom: 0;">
+          <summary>📜 View Timestamp History (<span id="restoration-history-count">0</span>)</summary>
+          <div class="dropdown-content" id="restoration-history-list" style="max-height: 220px; overflow-y: auto; padding: 10px 14px;">
+            <p class="muted" style="margin: 0; font-size: 0.82rem;">No logged timestamps yet.</p>
+          </div>
+        </details>
       </div>
 
       <!-- Persistent List -->
@@ -2735,27 +2798,91 @@ function renderLunarRitual() {
   // ==========================================
   // 5. PERSISTENT HABITS & LISTS
   // ==========================================
-  function saveHabits() {
-    const habits = {};
-    for (let i = 1; i <= 4; i++) {
-      habits['habit-' + i] = document.getElementById('habit-' + i).checked;
+ // ==========================================
+  // 5. GENTLE RESTORATIONS LOGGER & LISTS
+  // ==========================================
+  const restorationTasks = [
+    { id: "clean-car", label: "Clean Car" },
+    { id: "cleanse-house", label: "Cleanse House" },
+    { id: "period-end", label: "Period End" },
+    { id: "period-start", label: "Period Start" },
+    { id: "shower", label: "Shower" },
+    { id: "water-plants", label: "Water Plants" }
+  ];
+
+  function logRestoration(taskId, taskLabel) {
+    const nowStamp = new Date().toLocaleString('en-US', {
+      timeZone: 'America/Chicago',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+
+    // Ensure history array exists inside cloudState.habits
+    if (!Array.isArray(cloudState.habits.history)) {
+      cloudState.habits.history = [];
     }
-    cloudState.habits = habits;
+
+    // Update latest timestamp for this task & prepend to full history log
+    cloudState.habits[taskId] = nowStamp;
+    cloudState.habits.history.unshift({
+      id: Date.now(),
+      task: taskLabel,
+      time: nowStamp
+    });
+
     pushToCloud();
+    loadHabits();
+  }
+
+  function deleteRestorationLog(logId) {
+    if (!Array.isArray(cloudState.habits.history)) return;
+    cloudState.habits.history = cloudState.habits.history.filter(entry => entry.id !== logId);
+    pushToCloud();
+    loadHabits();
   }
 
   function loadHabits() {
-    const saved = cloudState.habits;
-    for (let i = 1; i <= 4; i++) {
-      document.getElementById('habit-' + i).checked = !!saved['habit-' + i];
-    }
-  }
+    const listContainer = document.getElementById("restorations-list");
+    if (!listContainer) return;
 
-  function resetHabits() {
-    for (let i = 1; i <= 4; i++) {
-      document.getElementById('habit-' + i).checked = false;
+    listContainer.innerHTML = "";
+    restorationTasks.forEach(task => {
+      const lastStamp = typeof cloudState.habits[task.id] === "string" ? cloudState.habits[task.id] : null;
+      const row = document.createElement("div");
+      row.className = "restoration-row";
+      row.innerHTML = `
+        <div class="restoration-info">
+          <span class="restoration-name">${task.label}</span>
+          <span class="restoration-timestamp">${lastStamp ? `Last logged: ${lastStamp}` : "Not yet logged"}</span>
+        </div>
+        <button class="log-btn" onclick="logRestoration('${task.id}', '${task.label}')">✦ Log</button>
+      `;
+      listContainer.appendChild(row);
+    });
+
+    // Render full history log
+    const history = Array.isArray(cloudState.habits.history) ? cloudState.habits.history : [];
+    const historyList = document.getElementById("restoration-history-list");
+    document.getElementById("restoration-history-count").innerText = history.length;
+
+    if (history.length === 0) {
+      historyList.innerHTML = `<p class="muted" style="margin: 0; font-size: 0.82rem;">No logged timestamps yet.</p>`;
+      return;
     }
-    saveHabits();
+
+    historyList.innerHTML = "";
+    history.forEach(entry => {
+      const item = document.createElement("div");
+      item.className = "history-log-item";
+      item.innerHTML = `
+        <span><strong style="color:#d5b8ff;">${entry.task}</strong> — <span style="color:#9f94b3;">${entry.time}</span></span>
+        <span style="cursor:pointer; color:#7c718f; padding-left:8px;" onclick="deleteRestorationLog(${entry.id})" title="Remove entry">✕</span>
+      `;
+      historyList.appendChild(item);
+    });
   }
 
   function loadItems() {
